@@ -32,7 +32,7 @@ public class WheelModel {
     public void moveUp (int index){
         if (index >0 && index <options.size()){
             WheelOption temp = options.get(index);
-            options.set(index, options.get(index);
+            options.set(index, options.get(index-1));
             options.set(index-1,temp);
         }
     }
@@ -47,7 +47,7 @@ public class WheelModel {
         return options;
     }
     public WheelOption spin(){
-        if(option.isEmpty()){
+        if(options.isEmpty()){
             return null;
         }
         double totalWeight=0;
