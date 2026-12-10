@@ -28,11 +28,14 @@ import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 
 public class LuckyWheelApp extends Application {
+	private int selectedIndex;
+	
 	private TextField nameField;
 	private TextField weightField;
 	private ColorPicker colorPicker;
 	private WheelModel wheelList;
-	private ObservableList<WheelOption> obsWheelList;
+	private ListView<WheelOption> optionsList;
+	private ObservableList<WheelOption> obsWheelList = FXCollections.observableArrayList();
 	
 	private double width;
 	private double height;
@@ -45,7 +48,6 @@ public class LuckyWheelApp extends Application {
             root = new Group();
             wheelContent = new Group();
             wheelList = new WheelModel();
-            obsWheelList = FXCollections.observableArrayList(wheelList.getOptions());
 
             Screen primaryScreen = Screen.getPrimary();
             Rectangle2D bounds = primaryScreen.getVisualBounds();
@@ -130,11 +132,13 @@ public class LuckyWheelApp extends Application {
             HBox optionButtons = new HBox(8, addButton, updateButton, removeButton, moveUpButton, moveDownButton, clearButton);
 
             Label optionsLabel = new Label("\nWheel Items List");
-            ListView<WheelOption> optionsList = new ListView<>();
+            optionsList = new ListView<>();
             optionsList.setItems(obsWheelList);
             optionsList.setPlaceholder(new Label("No wheel options"));
             optionsList.setPrefHeight(height*0.45);
             optionsList.setMinHeight(height*0.3);
+            
+            optionsList.getSelectionModel().selectedItemProperty().addListener((obs, oldOption, selectedOption) -> populateFields(selectedOption));
 
             VBox sideMenuContent = new VBox(10, titleLabel, labels, inputs, optionButtons, optionsLabel, optionsList);
             sideMenuContent.setPadding(new Insets(15));
@@ -156,6 +160,22 @@ public class LuckyWheelApp extends Application {
             e.printStackTrace();
         }
     }
+    // Update Method
+    private void update() {
+    	setArcs();
+    	obsWheelList.setAll(wheelList.getOptions());
+    	
+        if (selectedIndex >= 0 && selectedIndex < obsWheelList.size()) {
+            optionsList.getSelectionModel().select(selectedIndex);
+            optionsList.scrollTo(selectedIndex);
+        } else {
+            optionsList.getSelectionModel().clearSelection();
+        }
+        colorPicker.setValue(Color.rgb((int)(Math.random()*255), (int)(Math.random()*255), (int)(Math.random()*255)));
+    	weightField.clear();
+    	nameField.clear();
+    }
+    
     // Wheel Visual Methods
     
     private void wheelSpin() {
@@ -199,46 +219,52 @@ public class LuckyWheelApp extends Application {
     		WheelOption item = new WheelOption(wheelList.getSize(), colorPicker.getValue());
     		wheelList.addOption(item);
     	}
-    	colorPicker.setValue(Color.rgb((int)(Math.random()*255), (int)(Math.random()*255), (int)(Math.random()*255)));
-    	obsWheelList = FXCollections.observableArrayList(wheelList.getOptions());
-    	weightField.clear();
-    	nameField.clear();
-    	setArcs();
+    	update();
     }
     
     public void updateButtonPress(ActionEvent event) {
-    	nameField.setText("");
-    	setArcs();
+    	
+    	update();
     }
 
     public void removeButtonPress(ActionEvent event) {
     	
-    	setArcs();
+    	update();
     }
     
     public void upButtonPress(ActionEvent event) {
 
-    	setArcs();
+    	update();
     }
     
     public void downButtonPress(ActionEvent event) {
     	
-    	setArcs();
+    	update();
     }
     
     public void clearButtonPress(ActionEvent event) {
     	
-    	setArcs();
+    	update();
     }
     
     public void spinButtonPress(ActionEvent event) {
     	
-    	setArcs();
+    	update();
     }
     
     public void resetButtonPress(ActionEvent event) {
     	
-    	setArcs();
+    	update();
+    }
+    
+    // Misc Methods
+    private void populateFields(WheelOption option) {
+        if (option == null) {
+            return;
+        }
+        nameField.setText(option.getName());
+        weightField.setText(Double.toString(option.getWeight()));
+        colorPicker.setValue(option.getColor());
     }
 
     public static void main(String[] args) {
